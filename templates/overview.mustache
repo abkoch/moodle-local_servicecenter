@@ -1,0 +1,125 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_servicecenter/overview
+
+    Compact overview of the current configuration (first admin tab).
+
+    Example context (json):
+    {
+        "enabled": true, "iconurl": "", "faicon": "fa-circle-info", "colorname": "Blue", "accent": "#0f6cbf",
+        "onaccent": "#ffffff",
+        "general": [{"label": "Enabled", "value": "On", "on": true, "off": false}],
+        "menu": [{"label": "News", "value": "On", "on": true, "off": false}],
+        "news": [{"label": "Display", "value": "Combined", "on": false, "off": false}],
+        "feeds": [{"index": 0, "title": "Example", "url": "https://example.org/feed.xml"}], "hasfeeds": true,
+        "files": [], "hasfiles": false, "nosource": false,
+        "pages": [{"title": "Moodle", "url": "https://moodle.org"}], "haspages": true, "pagecount": 1,
+        "widget": [], "season": [], "special": [], "presetcount": 1, "presetsurl": "#", "forced": "", "hasforced": false
+    }
+}}
+<div class="local-servicecenter-overview">
+    <div class="local-servicecenter-ov-hero">
+        <span class="local-servicecenter-ov-logo" style="--li-ov-accent: {{accent}}; --li-ov-on: {{onaccent}};">
+            {{#iconurl}}<img src="{{iconurl}}" alt="">{{/iconurl}}
+            {{^iconurl}}<i class="fa-solid {{faicon}}" aria-hidden="true"></i>{{/iconurl}}
+        </span>
+        <div class="local-servicecenter-ov-hero-text">
+            <div class="local-servicecenter-ov-title">{{#str}}pluginname, local_servicecenter{{/str}}</div>
+            <div class="local-servicecenter-ov-sub">
+                {{#enabled}}<span class="local-servicecenter-badge is-on"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> {{#str}}overview_active, local_servicecenter{{/str}}</span>{{/enabled}}
+                {{^enabled}}<span class="local-servicecenter-badge is-off"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> {{#str}}overview_inactive, local_servicecenter{{/str}}</span>{{/enabled}}
+                <span class="local-servicecenter-swatch" style="background: {{accent}};" aria-hidden="true"></span> {{colorname}}
+            </div>
+        </div>
+    </div>
+    {{#hasforced}}
+    <div class="alert alert-info local-servicecenter-ov-forced"><i class="fa-solid fa-lock" aria-hidden="true"></i> {{#str}}forced_list, local_servicecenter, {{forced}}{{/str}}</div>
+    {{/hasforced}}
+    <div class="local-servicecenter-ov-grid">
+        <section class="local-servicecenter-ov-card">
+            <header><i class="fa-solid fa-sliders" aria-hidden="true"></i> {{#str}}tab_general, local_servicecenter{{/str}}
+                <a href="#" class="local-servicecenter-ov-edit" data-local-servicecenter-goto="local_servicecenter_overview">{{#str}}overview_edit, local_servicecenter{{/str}}</a></header>
+            <dl>{{#general}}<dt>{{label}}</dt><dd class="{{#on}}is-on{{/on}}{{#off}}is-off{{/off}}">{{value}}</dd>{{/general}}</dl>
+        </section>
+        <section class="local-servicecenter-ov-card">
+            <header><i class="fa-solid fa-list" aria-hidden="true"></i> {{#str}}tab_menu, local_servicecenter{{/str}}
+                <a href="#" class="local-servicecenter-ov-edit" data-local-servicecenter-goto="local_servicecenter_appearance">{{#str}}overview_edit, local_servicecenter{{/str}}</a></header>
+            <dl>{{#menu}}<dt>{{label}}</dt><dd class="{{#on}}is-on{{/on}}{{#off}}is-off{{/off}}">{{value}}</dd>{{/menu}}</dl>
+        </section>
+        <section class="local-servicecenter-ov-card local-servicecenter-ov-wide">
+            <header><i class="fa-solid fa-rss" aria-hidden="true"></i> {{#str}}tab_news, local_servicecenter{{/str}}
+                <a href="#" class="local-servicecenter-ov-edit" data-local-servicecenter-goto="local_servicecenter_news">{{#str}}overview_edit, local_servicecenter{{/str}}</a></header>
+            <dl class="local-servicecenter-ov-inline">{{#news}}<dt>{{label}}</dt><dd>{{value}}</dd>{{/news}}</dl>
+            {{#nosource}}<p class="local-servicecenter-ov-empty">{{#str}}news_nosource, local_servicecenter{{/str}}</p>{{/nosource}}
+            {{#hasfeeds}}
+            <ul class="local-servicecenter-ov-feeds" data-region="local-servicecenter-feeds">
+                {{#feeds}}
+                <li data-index="{{index}}">
+                    <span class="local-servicecenter-ov-status" data-region="status"><span class="local-servicecenter-ov-spinner" aria-hidden="true"></span> {{#str}}overview_checking, local_servicecenter{{/str}}</span>
+                    <span class="local-servicecenter-ov-feed">
+                        <strong>{{title}}</strong>
+                        <a href="{{url}}" target="_blank" rel="noopener">{{url}}</a>
+                    </span>
+                    <span class="local-servicecenter-ov-detail" data-region="detail"></span>
+                </li>
+                {{/feeds}}
+            </ul>
+            {{/hasfeeds}}
+            {{#hasfiles}}
+            <ul class="local-servicecenter-ov-feeds">
+                {{#files}}
+                <li>
+                    <span class="local-servicecenter-ov-status {{#ok}}is-ok{{/ok}}{{^ok}}is-error{{/ok}}">
+                        <i class="fa-solid {{#ok}}fa-file-circle-check{{/ok}}{{^ok}}fa-file-circle-xmark{{/ok}}" aria-hidden="true"></i>
+                        {{#str}}overview_file, local_servicecenter{{/str}}
+                    </span>
+                    <span class="local-servicecenter-ov-feed"><strong>{{name}}</strong></span>
+                    <span class="local-servicecenter-ov-detail">{{info}}</span>
+                </li>
+                {{/files}}
+            </ul>
+            {{/hasfiles}}
+        </section>
+        <section class="local-servicecenter-ov-card">
+            <header><i class="fa-solid fa-link" aria-hidden="true"></i> {{#str}}tab_pages, local_servicecenter{{/str}} <span class="local-servicecenter-ov-count">{{pagecount}}</span>
+                <a href="#" class="local-servicecenter-ov-edit" data-local-servicecenter-goto="local_servicecenter_appearance">{{#str}}overview_edit, local_servicecenter{{/str}}</a></header>
+            {{#haspages}}<ul class="local-servicecenter-ov-list">{{#pages}}<li><a href="{{url}}" target="_blank" rel="noopener">{{title}}</a></li>{{/pages}}</ul>{{/haspages}}
+            {{^haspages}}<p class="local-servicecenter-ov-empty">{{#str}}overview_nopages, local_servicecenter{{/str}}</p>{{/haspages}}
+        </section>
+        <section class="local-servicecenter-ov-card">
+            <header><i class="fa-solid fa-window-restore" aria-hidden="true"></i> {{#str}}tab_widget, local_servicecenter{{/str}}
+                <a href="#" class="local-servicecenter-ov-edit" data-local-servicecenter-goto="local_servicecenter_defaults">{{#str}}overview_edit, local_servicecenter{{/str}}</a></header>
+            <dl>{{#widget}}<dt>{{label}}</dt><dd class="{{#on}}is-on{{/on}}{{#off}}is-off{{/off}}">{{value}}</dd>{{/widget}}</dl>
+        </section>
+        <section class="local-servicecenter-ov-card">
+            <header><i class="fa-solid fa-snowflake" aria-hidden="true"></i> {{#str}}tab_season, local_servicecenter{{/str}}
+                <a href="#" class="local-servicecenter-ov-edit" data-local-servicecenter-goto="local_servicecenter_season">{{#str}}overview_edit, local_servicecenter{{/str}}</a></header>
+            <dl>{{#season}}<dt>{{label}}</dt><dd class="{{#on}}is-on{{/on}}{{#off}}is-off{{/off}}">{{value}}</dd>{{/season}}</dl>
+        </section>
+        <section class="local-servicecenter-ov-card">
+            <header><i class="fa-solid fa-palette" aria-hidden="true"></i> {{#str}}tab_special, local_servicecenter{{/str}}
+                <a href="#" class="local-servicecenter-ov-edit" data-local-servicecenter-goto="local_servicecenter_appearance">{{#str}}overview_edit, local_servicecenter{{/str}}</a></header>
+            <dl>{{#special}}<dt>{{label}}</dt><dd class="{{#on}}is-on{{/on}}{{#off}}is-off{{/off}}">{{value}}</dd>{{/special}}</dl>
+        </section>
+        <section class="local-servicecenter-ov-card">
+            <header><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> {{#str}}presets, local_servicecenter{{/str}} <span class="local-servicecenter-ov-count">{{presetcount}}</span></header>
+            <p class="local-servicecenter-ov-empty">{{#str}}presets_intro_short, local_servicecenter{{/str}}</p>
+            <a class="btn btn-sm btn-outline-secondary" href="{{presetsurl}}">{{#str}}presets_manage, local_servicecenter{{/str}}</a>
+        </section>
+    </div>
+</div>

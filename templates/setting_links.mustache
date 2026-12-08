@@ -1,0 +1,70 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_servicecenter/setting_links
+
+    Editor for a list of links (pages, RSS feeds).
+
+    Example context (json):
+    {
+        "id": "id_s_local_servicecenter_pages", "name": "s_local_servicecenter_pages", "readonly": false,
+        "titleplaceholder": "Title", "addlabel": "Add page",
+        "links": [{"title": "Moodle", "url": "https://moodle.org"}]
+    }
+}}
+<div class="local-servicecenter-links-editor" id="{{id}}" data-name="{{name}}">
+    <div class="local-servicecenter-links-rows" data-region="rows">
+        {{#links}}
+        <div class="local-servicecenter-links-row" data-region="row">
+            <span class="local-servicecenter-links-handle" aria-hidden="true"><i class="fa-solid fa-grip-vertical"></i></span>
+            <input type="text" class="form-control" name="{{name}}[title][]" value="{{title}}"
+                aria-label="{{titleplaceholder}}" placeholder="{{titleplaceholder}}" {{#readonly}}disabled{{/readonly}}>
+            <input type="url" class="form-control" name="{{name}}[url][]" value="{{url}}"
+                aria-label="{{#str}}link_url, local_servicecenter{{/str}}" placeholder="https://" {{#readonly}}disabled{{/readonly}}>
+            <span class="local-servicecenter-links-actions">
+                {{^readonly}}
+                <button type="button" class="btn btn-sm btn-link" data-action="up" title="{{#str}}moveup{{/str}}"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button>
+                <button type="button" class="btn btn-sm btn-link" data-action="down" title="{{#str}}movedown{{/str}}"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></button>
+                <button type="button" class="btn btn-sm btn-link text-danger" data-action="remove" title="{{#str}}delete{{/str}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+                {{/readonly}}
+            </span>
+        </div>
+        {{/links}}
+    </div>
+    {{^readonly}}
+    <template data-region="template">
+        <div class="local-servicecenter-links-row" data-region="row">
+            <span class="local-servicecenter-links-handle" aria-hidden="true"><i class="fa-solid fa-grip-vertical"></i></span>
+            <input type="text" class="form-control" name="{{name}}[title][]" value=""
+                aria-label="{{titleplaceholder}}" placeholder="{{titleplaceholder}}">
+            <input type="url" class="form-control" name="{{name}}[url][]" value=""
+                aria-label="{{#str}}link_url, local_servicecenter{{/str}}" placeholder="https://">
+            <span class="local-servicecenter-links-actions">
+                <button type="button" class="btn btn-sm btn-link" data-action="up" title="{{#str}}moveup{{/str}}"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button>
+                <button type="button" class="btn btn-sm btn-link" data-action="down" title="{{#str}}movedown{{/str}}"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></button>
+                <button type="button" class="btn btn-sm btn-link text-danger" data-action="remove" title="{{#str}}delete{{/str}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+            </span>
+        </div>
+    </template>
+    <button type="button" class="btn btn-outline-secondary btn-sm local-servicecenter-links-add" data-action="add">
+        <i class="fa-solid fa-plus" aria-hidden="true"></i> {{addlabel}}
+    </button>
+    {{/readonly}}
+    {{#readonly}}<div class="form-text text-muted">{{#str}}forced_configphp, local_servicecenter{{/str}}</div>{{/readonly}}
+    <input type="hidden" name="{{name}}[title][]" value="">
+    <input type="hidden" name="{{name}}[url][]" value="">
+</div>

@@ -1,0 +1,143 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_servicecenter/news
+
+    News page with search, sorting, source filter, list and detail view.
+
+    Example context (json):
+    {
+        "title": "News", "overlay": false, "active": "a1", "hasitems": true, "total": 1, "nosource": false, "returnurl": "", "multiplesources": false, "grouped": false,
+        "sortoldest": false, "errors": [],
+        "sources": [{"key": "u1", "title": "Example", "count": 1}],
+        "groups": [{"key": "all", "title": "", "showheader": false, "count": 1, "items": [{"id": "a1", "title": "Hello",
+        "sorttitle": "hello", "search": "hello", "time": 1, "image": "", "shortdate": "1.1.26", "source": "Example",
+        "sourcekey": "u1"}]}],
+        "articles": [{"id": "a1", "title": "Hello", "link": "#", "image": "", "summary": "Text", "content": "<p>Text</p>",
+        "hascontent": true, "author": "", "source": "Example", "date": "Monday", "iso": "2026-01-01",
+        "categories": [], "hascategories": false}]
+    }
+}}
+<div class="local-servicecenter-news {{#overlay}}is-overlay{{/overlay}}" data-region="local-servicecenter-news" data-multiple="{{#multiplesources}}1{{/multiplesources}}{{^multiplesources}}0{{/multiplesources}}">
+    <div class="local-servicecenter-news-toolbar">
+        {{#overlay}}<h2 class="local-servicecenter-news-heading" id="local-servicecenter-overlay-title">{{title}}</h2>{{/overlay}}
+        <a class="btn local-servicecenter-news-close" href="{{returnurl}}{{^returnurl}}#{{/returnurl}}" data-action="close"
+            title="{{#str}}news_close, local_servicecenter{{/str}}" aria-label="{{#str}}news_close, local_servicecenter{{/str}}">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </a>
+    </div>
+    {{#nosource}}<div class="alert alert-info">{{#str}}news_nosource, local_servicecenter{{/str}}</div>{{/nosource}}
+    {{#errors}}<div class="alert alert-warning py-2">{{message}}</div>{{/errors}}
+    {{^hasitems}}{{^nosource}}<div class="alert alert-info">{{#str}}news_empty, local_servicecenter{{/str}}</div>{{/nosource}}{{/hasitems}}
+    {{#hasitems}}
+    <div class="local-servicecenter-news-layout">
+        <aside class="local-servicecenter-news-list" aria-label="{{#str}}news_list, local_servicecenter{{/str}}">
+            <div class="local-servicecenter-news-list-head">
+                <span>{{#str}}news_list, local_servicecenter{{/str}}</span>
+                <span class="local-servicecenter-count" data-region="count">{{total}}</span>
+            </div>
+            <div class="local-servicecenter-news-controls">
+                <select class="form-select custom-select local-servicecenter-news-select" data-region="sort" aria-label="{{#str}}news_sort, local_servicecenter{{/str}}">
+                    <option value="newest" {{^sortoldest}}selected{{/sortoldest}}>{{#str}}sort_newest, local_servicecenter{{/str}}</option>
+                    <option value="oldest" {{#sortoldest}}selected{{/sortoldest}}>{{#str}}sort_oldest, local_servicecenter{{/str}}</option>
+                    <option value="az">{{#str}}sort_az, local_servicecenter{{/str}}</option>
+                    <option value="za">{{#str}}sort_za, local_servicecenter{{/str}}</option>
+                </select>
+                {{#multiplesources}}
+                <select class="form-select custom-select local-servicecenter-news-select" data-region="source" aria-label="{{#str}}news_source, local_servicecenter{{/str}}">
+                    <option value="">{{#str}}news_allsources, local_servicecenter{{/str}}</option>
+                    {{#sources}}<option value="{{key}}">{{title}} ({{count}})</option>{{/sources}}
+                </select>
+                {{/multiplesources}}
+            </div>
+            <div class="local-servicecenter-news-groups" data-region="groups">
+                {{#groups}}
+                <section class="local-servicecenter-news-group" data-source="{{key}}">
+                    {{#showheader}}<h3 class="local-servicecenter-news-group-title"><i class="fa-solid fa-rss" aria-hidden="true"></i> {{title}}</h3>{{/showheader}}
+                    <ul class="local-servicecenter-news-items" role="listbox" aria-label="{{#showheader}}{{title}}{{/showheader}}{{^showheader}}{{#str}}news_list, local_servicecenter{{/str}}{{/showheader}}">
+                        {{#items}}
+                        <li role="option" class="local-servicecenter-news-entry" data-id="{{id}}" data-time="{{time}}" data-title="{{sorttitle}}"
+                            data-search="{{search}}" data-source="{{sourcekey}}" aria-selected="false" tabindex="-1">
+                            <span class="local-servicecenter-news-thumb {{^image}}no-image{{/image}}" aria-hidden="true">
+                                {{#image}}<img src="{{image}}" alt="" loading="lazy">{{/image}}
+                                {{^image}}<i class="fa-solid fa-newspaper"></i>{{/image}}
+                            </span>
+                            <span class="local-servicecenter-news-entry-text">
+                                <span class="local-servicecenter-news-entry-title">{{title}}</span>
+                                <span class="local-servicecenter-news-entry-meta">
+                                    {{#shortdate}}<span><i class="fa-regular fa-clock" aria-hidden="true"></i> {{shortdate}}</span>{{/shortdate}}
+                                    {{^grouped}}{{#multiplesources}}<span class="local-servicecenter-news-entry-source">{{source}}</span>{{/multiplesources}}{{/grouped}}
+                                </span>
+                            </span>
+                        </li>
+                        {{/items}}
+                    </ul>
+                </section>
+                {{/groups}}
+                <p class="local-servicecenter-news-noresults" data-region="noresults" hidden>{{#str}}news_noresults, local_servicecenter{{/str}}</p>
+            </div>
+            <div class="local-servicecenter-news-search">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <input type="search" class="form-control" data-region="search" placeholder="{{#str}}news_search, local_servicecenter{{/str}}"
+                    aria-label="{{#str}}news_search, local_servicecenter{{/str}}">
+            </div>
+        </aside>
+        <section class="local-servicecenter-news-detail" aria-live="polite">
+            <div class="local-servicecenter-news-pager">
+                <button type="button" class="btn local-servicecenter-news-nav" data-action="prev" title="{{#str}}news_prev, local_servicecenter{{/str}}" aria-label="{{#str}}news_prev, local_servicecenter{{/str}}">
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                </button>
+                <span class="local-servicecenter-news-position"><span data-region="current">1</span> / <span data-region="total">{{total}}</span></span>
+                <button type="button" class="btn local-servicecenter-news-nav" data-action="next" title="{{#str}}news_next, local_servicecenter{{/str}}" aria-label="{{#str}}news_next, local_servicecenter{{/str}}">
+                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </button>
+            </div>
+            {{#articles}}
+            <article class="local-servicecenter-news-article" data-id="{{id}}" hidden>
+                {{#image}}
+                <figure class="local-servicecenter-news-hero">
+                    <img class="local-servicecenter-hero-bg" src="{{image}}" alt="" aria-hidden="true" loading="lazy">
+                    <img class="local-servicecenter-hero-img" src="{{image}}" alt="" loading="lazy">
+                </figure>
+                {{/image}}
+                <div class="local-servicecenter-news-body">
+                    <div class="local-servicecenter-news-meta">
+                        {{#date}}<time datetime="{{iso}}"><i class="fa-regular fa-calendar" aria-hidden="true"></i> {{date}}</time>{{/date}}
+                        {{#author}}<span><i class="fa-regular fa-user" aria-hidden="true"></i> {{author}}</span>{{/author}}
+                        {{#multiplesources}}<span><i class="fa-solid fa-rss" aria-hidden="true"></i> {{source}}</span>{{/multiplesources}}
+                    </div>
+                    <h2 class="local-servicecenter-news-title">{{title}}</h2>
+                    {{#hascategories}}
+                    <div class="local-servicecenter-news-cats">{{#categories}}<span class="local-servicecenter-tag">{{name}}</span>{{/categories}}</div>
+                    {{/hascategories}}
+                    <div class="local-servicecenter-news-content">
+                        {{#hascontent}}{{{content}}}{{/hascontent}}
+                        {{^hascontent}}<p>{{summary}}</p>{{/hascontent}}
+                    </div>
+                    {{#link}}
+                    <a class="btn local-servicecenter-news-more" href="{{link}}" target="_blank" rel="noopener">
+                        {{#str}}news_more, local_servicecenter{{/str}} <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                    </a>
+                    {{/link}}
+                </div>
+            </article>
+            {{/articles}}
+            <div class="local-servicecenter-news-noresults" data-region="detailempty" hidden>{{#str}}news_noresults, local_servicecenter{{/str}}</div>
+        </section>
+    </div>
+    {{/hasitems}}
+</div>

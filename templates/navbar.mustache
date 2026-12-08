@@ -1,0 +1,117 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_servicecenter/navbar
+
+    Info menu in the navbar.
+
+    Example context (json):
+    {
+        "uniqid": "local-servicecenter-1", "bs5": true, "title": "Information", "iconurl": "", "faicon": "fa-circle-info",
+        "iconsize": 24, "shownews": true, "newstitle": "News", "newsurl": "#", "showpages": true,
+        "pages": [{"title": "Moodle", "url": "https://moodle.org", "host": "moodle.org"}], "newwindow": true,
+        "showsettings": true, "showseason": true, "seasonname": "Winter",
+        "seasonicon": "fa-snowflake", "seasonon": true, "showspecial": true, "specialname": "Special design",
+        "specialon": false, "hastoggles": true, "haslinks": true
+    }
+}}
+<div class="local-servicecenter-navbar dropdown d-flex align-items-center" id="{{uniqid}}" data-region="local-servicecenter-menu">
+    <button type="button" class="btn nav-link local-servicecenter-toggle icon-no-margin"
+        id="{{uniqid}}-toggle"
+        {{#bs5}}data-bs-toggle="dropdown" data-bs-auto-close="outside"{{/bs5}}{{^bs5}}data-toggle="dropdown"{{/bs5}}
+        aria-haspopup="true" aria-expanded="false" title="{{title}}" aria-label="{{title}}"
+        style="--local-servicecenter-icon-size: {{iconsize}}px;">
+        {{#iconurl}}<img src="{{iconurl}}" class="local-servicecenter-icon-img" alt="" aria-hidden="true">{{/iconurl}}
+        {{^iconurl}}<i class="icon fa-solid {{faicon}} local-servicecenter-icon-fa m-0" aria-hidden="true"></i>{{/iconurl}}
+    </button>
+    <div class="dropdown-menu dropdown-menu-right dropdown-menu-end local-servicecenter-dropdown" aria-labelledby="{{uniqid}}-toggle">
+        <div class="local-servicecenter-dropdown-head">
+            <span class="local-servicecenter-dropdown-badge">
+                {{#iconurl}}<img src="{{iconurl}}" alt="" aria-hidden="true">{{/iconurl}}
+                {{^iconurl}}<i class="fa-solid {{faicon}}" aria-hidden="true"></i>{{/iconurl}}
+            </span>
+            <span class="local-servicecenter-dropdown-title">{{title}}</span>
+        </div>
+        {{#haslinks}}
+        <div class="local-servicecenter-section" role="group">
+            {{#shownews}}
+            <a class="dropdown-item local-servicecenter-item" href="{{newsurl}}" data-action="local-servicecenter-news">
+                <span class="local-servicecenter-item-icon"><i class="fa-solid fa-newspaper" aria-hidden="true"></i></span>
+                <span class="local-servicecenter-item-label">{{newstitle}}</span>
+            </a>
+            {{/shownews}}
+            {{#showpages}}
+            <div class="local-servicecenter-submenu" data-region="local-servicecenter-submenu">
+                <button type="button" class="dropdown-item local-servicecenter-item local-servicecenter-submenu-toggle"
+                    aria-haspopup="true" aria-expanded="false" aria-controls="{{uniqid}}-pages">
+                    <span class="local-servicecenter-item-icon"><i class="fa-solid fa-globe" aria-hidden="true"></i></span>
+                    <span class="local-servicecenter-item-label">{{#str}}pages_menu, local_servicecenter{{/str}}</span>
+                    <i class="fa-solid fa-chevron-left local-servicecenter-chevron" aria-hidden="true"></i>
+                </button>
+                <div class="local-servicecenter-submenu-menu" id="{{uniqid}}-pages" role="menu" aria-label="{{#str}}pages_menu, local_servicecenter{{/str}}">
+                    {{#pages}}
+                    <a class="dropdown-item local-servicecenter-page" role="menuitem" href="{{url}}" {{#newwindow}}target="_blank" rel="noopener"{{/newwindow}}>
+                        <span class="local-servicecenter-page-text">
+                            <span class="local-servicecenter-page-title">{{title}}</span>
+                            {{#host}}<span class="local-servicecenter-page-host">{{host}}</span>{{/host}}
+                        </span>
+                        {{#newwindow}}<i class="fa-solid fa-arrow-up-right-from-square local-servicecenter-ext" aria-hidden="true"></i>{{/newwindow}}
+                    </a>
+                    {{/pages}}
+                </div>
+            </div>
+            {{/showpages}}
+            {{#showsettings}}
+            <button type="button" class="dropdown-item local-servicecenter-item" data-action="local-servicecenter-settings">
+                <span class="local-servicecenter-item-icon"><i class="fa-solid fa-sliders" aria-hidden="true"></i></span>
+                <span class="local-servicecenter-item-label">{{#str}}settings_menu, local_servicecenter{{/str}}</span>
+            </button>
+            {{/showsettings}}
+        </div>
+        {{/haslinks}}
+        {{#hastoggles}}
+        <div class="local-servicecenter-section local-servicecenter-toggles" role="group">
+            {{#showseason}}
+            <label class="local-servicecenter-switch-row" for="{{uniqid}}-season">
+                <span class="local-servicecenter-item-icon"><i class="fa-solid {{seasonicon}}" aria-hidden="true"></i></span>
+                <span class="local-servicecenter-item-label">
+                    {{#str}}season_menu, local_servicecenter{{/str}}
+                    <small class="local-servicecenter-sublabel">{{seasonname}}</small>
+                </span>
+                <span class="local-servicecenter-switch">
+                    <input type="checkbox" role="switch" id="{{uniqid}}-season" data-toggle-pref="season" {{#seasonon}}checked{{/seasonon}}>
+                    <span class="local-servicecenter-switch-slider" aria-hidden="true"></span>
+                </span>
+            </label>
+            {{/showseason}}
+            {{#showspecial}}
+            <label class="local-servicecenter-switch-row" for="{{uniqid}}-special">
+                <span class="local-servicecenter-item-icon"><i class="fa-solid fa-palette" aria-hidden="true"></i></span>
+                <span class="local-servicecenter-item-label">
+                    {{#str}}special_menu, local_servicecenter{{/str}}
+                    <small class="local-servicecenter-sublabel">{{specialname}}</small>
+                </span>
+                <span class="local-servicecenter-switch">
+                    <input type="checkbox" role="switch" id="{{uniqid}}-special" data-toggle-pref="special" {{#specialon}}checked{{/specialon}}>
+                    <span class="local-servicecenter-switch-slider" aria-hidden="true"></span>
+                </span>
+            </label>
+            {{/showspecial}}
+        </div>
+        {{/hastoggles}}
+    </div>
+</div>

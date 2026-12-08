@@ -1,0 +1,129 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_servicecenter/admin_tabs
+
+    Tabbed admin settings.
+
+    Example context (json):
+    {
+        "uniqid": "t1",
+        "tabs": [{"name": "general", "displayname": "General", "icon": "fa-sliders", "html": "<p>Settings</p>",
+        "active": true, "haserror": false}]
+    }
+}}
+<div class="local-servicecenter-admin" id="{{uniqid}}">
+    <div class="local-servicecenter-admin-tabs" role="tablist" aria-label="{{#str}}pluginname, local_servicecenter{{/str}}">
+        {{#tabs}}
+        <button type="button" class="local-servicecenter-admin-tab {{#active}}active{{/active}} {{#haserror}}local-servicecenter-tab-error{{/haserror}}"
+            id="{{name}}-tab" data-local-servicecenter-tab="{{name}}" role="tab" aria-controls="{{name}}-pane"
+            aria-selected="{{#active}}true{{/active}}{{^active}}false{{/active}}" tabindex="{{#active}}0{{/active}}{{^active}}-1{{/active}}">
+            <i class="fa-solid {{icon}}" aria-hidden="true"></i>
+            <span>{{displayname}}</span>
+            {{#haserror}}<i class="fa-solid fa-triangle-exclamation text-danger" aria-hidden="true"></i>{{/haserror}}
+        </button>
+        {{/tabs}}
+    </div>
+    <div class="local-servicecenter-admin-content">
+        {{#tabs}}
+        <div class="local-servicecenter-admin-pane" id="{{name}}-pane" role="tabpanel" aria-labelledby="{{name}}-tab" data-local-servicecenter-pane="{{name}}" {{^active}}hidden{{/active}}>
+            <input type="hidden" name="activetab" value="{{name}}" {{^active}}disabled{{/active}} data-local-servicecenter-activetab>
+            {{{html}}}
+        </div>
+        {{/tabs}}
+    </div>
+</div>
+{{#js}}
+(function() {
+    var root = document.getElementById('{{uniqid}}');
+    if (!root) {
+        return;
+    }
+    var KEY = 'local_servicecenter_admin_tab';
+    var tabs = Array.prototype.slice.call(root.querySelectorAll('[data-local-servicecenter-tab]'));
+    var show = function(name, focus) {
+        tabs.forEach(function(tab) {
+            var on = tab.getAttribute('data-local-servicecenter-tab') === name;
+            tab.classList.toggle('active', on);
+            tab.setAttribute('aria-selected', on ? 'true' : 'false');
+            tab.tabIndex = on ? 0 : -1;
+            if (on && focus) {
+                tab.focus();
+            }
+        });
+        root.querySelectorAll('[data-local-servicecenter-pane]').forEach(function(pane) {
+            pane.hidden = pane.getAttribute('data-local-servicecenter-pane') !== name;
+        });
+        root.querySelectorAll('[data-local-servicecenter-activetab]').forEach(function(input) {
+            input.disabled = input.value !== name;
+        });
+    };
+    var active = function() {
+        var tab = root.querySelector('[data-local-servicecenter-tab].active');
+        return tab ? tab.getAttribute('data-local-servicecenter-tab') : '';
+    };
+    tabs.forEach(function(tab, index) {
+        tab.addEventListener('click', function() {
+            show(tab.getAttribute('data-local-servicecenter-tab'), false);
+        });
+        tab.addEventListener('keydown', function(e) {
+            var next = {ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: tabs.length - 1}[e.key];
+            if (next !== undefined) {
+                e.preventDefault();
+                var target = tabs[(next + tabs.length) % tabs.length];
+                show(target.getAttribute('data-local-servicecenter-tab'), true);
+            }
+        });
+    });
+    // Links from the overview to a tab (optionally to a section: data-local-servicecenter-section).
+    root.addEventListener('click', function(e) {
+        var link = e.target.closest('[data-local-servicecenter-goto]');
+        if (!link) {
+            return;
+        }
+        e.preventDefault();
+        show(link.getAttribute('data-local-servicecenter-goto'), false);
+        var section = link.getAttribute('data-local-servicecenter-section');
+        var target = section ? document.getElementById(section) : null;
+        (target || root).scrollIntoView({behavior: 'smooth', block: 'start'});
+    });
+    // After saving, Moodle reloads the page: return to the tab that was open.
+    var form = root.closest('form');
+    if (form) {
+        form.addEventListener('submit', function() {
+            try {
+                window.sessionStorage.setItem(KEY, active());
+            } catch (err) {
+                // Ignore.
+            }
+        });
+    }
+    var last = null;
+    try {
+        last = window.sessionStorage.getItem(KEY);
+        window.sessionStorage.removeItem(KEY);
+    } catch (err) {
+        last = null;
+    }
+    var errortab = root.querySelector('.local-servicecenter-tab-error');
+    if (errortab) {
+        show(errortab.getAttribute('data-local-servicecenter-tab'), false);
+    } else if (last && root.querySelector('[data-local-servicecenter-tab="' + last + '"]')) {
+        show(last, false);
+    }
+})();
+{{/js}}
