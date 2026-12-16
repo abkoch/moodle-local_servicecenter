@@ -449,7 +449,8 @@
 
 .local-servicecenter-widget.liw-pos-bottom-right {
     right: var(--liw-gap);
-    bottom: var(--liw-gap);
+    /* Do not cover the footer buttons of Boost (bottom right). */
+    bottom: calc(var(--liw-gap) + 56px);
 }
 
 .local-servicecenter-widget.liw-pos-top-left {
@@ -464,11 +465,6 @@
 
 html.local-servicecenter-season .local-servicecenter-widget {
     --liw-gap: 26px;
-}
-
-/* Do not cover the footer buttons of Boost (bottom right). */
-.local-servicecenter-widget.liw-pos-bottom-right {
-    bottom: calc(var(--liw-gap) + 56px);
 }
 
 .local-servicecenter-widget .liw-panel {
@@ -500,7 +496,6 @@ html.local-servicecenter-season .local-servicecenter-widget {
     padding: .55rem .9rem;
     border: 0;
     border-radius: 999px;
-    color: #fff;
     color: var(--li-on-accent);
     background: var(--li-accent);
     box-shadow: var(--li-shadow);
@@ -804,10 +799,10 @@ html.local-servicecenter-season .local-servicecenter-widget {
 }
 
 @media print {
-    .local-servicecenter-widget,
-    .local-servicecenter-season-canvas,
-    .local-servicecenter-season-frame {
-        display: none !important;
+    body .local-servicecenter-widget,
+    body .local-servicecenter-season-canvas,
+    body .local-servicecenter-season-frame {
+        display: none;
     }
 }
 
@@ -816,12 +811,15 @@ html.local-servicecenter-season .local-servicecenter-widget {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: flex-end;
     gap: .5rem;
     margin-bottom: 1rem;
 }
 
 /* Sorting / source filter at the top, search at the bottom of the list column. */
 .local-servicecenter-news-list {
+    position: sticky;
+    top: calc(var(--navbar-height, 60px) + 1rem);
     display: flex;
     flex-direction: column;
 }
@@ -869,10 +867,6 @@ html.local-servicecenter-season .local-servicecenter-widget {
     border-radius: 999px;
 }
 
-.local-servicecenter-news-toolbar {
-    justify-content: flex-end;
-}
-
 .local-servicecenter-news-close {
     display: inline-flex;
     align-items: center;
@@ -912,11 +906,6 @@ html.local-servicecenter-season .local-servicecenter-widget {
     background: var(--li-surface);
     box-shadow: 0 4px 18px rgba(15, 30, 60, .06);
     overflow: hidden;
-}
-
-.local-servicecenter-news-list {
-    position: sticky;
-    top: calc(var(--navbar-height, 60px) + 1rem);
 }
 
 @media (max-width: 991.98px) {
@@ -1119,7 +1108,9 @@ html.local-servicecenter-season .local-servicecenter-widget {
     align-items: center;
     justify-content: center;
     margin: 0;
-    height: clamp(160px, 32vw, 380px);
+    height: 32vw;
+    min-height: 160px;
+    max-height: 380px;
     overflow: hidden;
     background: #eef1f5;
 }
@@ -1698,7 +1689,7 @@ textarea.local-servicecenter-code:focus {
 /* Winter: icy frame with snow drifts at top and bottom, snow on the navbar. */
 html.local-servicecenter-season-winter .local-servicecenter-season-frame {
     border: 7px solid transparent;
-    border-image: linear-gradient(180deg, #ffffff, #dbeeff 40%, #ffffff 70%, #cfe6fb) 1;
+    border-image: linear-gradient(180deg, #fff, #dbeeff 40%, #fff 70%, #cfe6fb) 1;
     box-shadow: inset 0 0 24px 6px rgba(210, 232, 255, .85), inset 0 0 2px 1px rgba(160, 200, 240, .8);
 }
 
@@ -1839,8 +1830,10 @@ html.local-servicecenter-overlay-open body {
     position: relative;
     display: flex;
     flex-direction: column;
-    width: min(1240px, 100%);
-    height: min(900px, 100%);
+    width: 100%;
+    max-width: 1240px;
+    height: 100%;
+    max-height: 900px;
     overflow: hidden;
     border-radius: 16px;
     background: #f5f6f8;
@@ -1926,7 +1919,9 @@ html.local-servicecenter-overlay-open body {
     }
     .local-servicecenter-overlay-window {
         width: 100%;
+        max-width: none;
         height: 100%;
+        max-height: none;
         border-radius: 0;
     }
     .local-servicecenter-news.is-overlay {
@@ -1939,7 +1934,7 @@ html.local-servicecenter-overlay-open body {
 }
 
 @media print {
-    .local-servicecenter-overlay {
-        display: none !important;
+    body .local-servicecenter-overlay {
+        display: none;
     }
 }
