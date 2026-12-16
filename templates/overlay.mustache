@@ -1,0 +1,32 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+{{!
+    @template local_servicecenter/overlay
+
+    Window of the news overlay while the news are loading (the content is replaced by local_servicecenter/news).
+
+    Example context (json):
+    {
+        "loading": "Loading news …", "close": "Close (Esc)"
+    }
+}}
+<div class="local-servicecenter-overlay-window" data-region="window">
+    <div class="local-servicecenter-overlay-loading"><span class="liw-spinner" aria-hidden="true"></span> {{loading}}</div>
+    <button type="button" class="btn local-servicecenter-news-close local-servicecenter-overlay-close" data-action="overlay-close"
+        title="{{close}}" aria-label="{{close}}">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+    </button>
+</div>

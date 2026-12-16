@@ -23,6 +23,7 @@
  */
 
 import Ajax from 'core/ajax';
+import Templates from 'core/templates';
 import * as Prefs from 'local_servicecenter/prefs';
 
 const POSITIONS = ['bottom-left', 'bottom-right', 'top-left', 'top-right'];
@@ -38,17 +39,10 @@ let current = 0;
 let timer = null;
 let paused = false;
 let saveTimer = null;
+let renderToken = 0;
+let building = false;
+let wanted = false;
 const state = {position: 'bottom-left', collapsed: false, width: 340, height: 260};
-
-/**
- * Escapes HTML.
- *
- * @param {*} value
- * @returns {String}
- */
-const esc = (value) => (value === null || value === undefined ? '' : String(value))
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 /**
  * URL of an item on the news page.
@@ -113,43 +107,35 @@ const stopTimer = () => {
 };
 
 /**
- * Renders the current item.
+ * Renders the current item (template local_servicecenter/widget_item).
+ *
+ * @returns {Promise}
  */
-const render = () => {
+const render = async() => {
     if (!root) {
         return;
     }
+    const token = ++renderToken;
     const body = root.querySelector('[data-region="body"]');
     const counter = root.querySelector('[data-region="count"]');
     root.querySelector('[data-region="badge"]').textContent = items.length ? String(items.length) : '';
-    if (!items.length) {
-        body.innerHTML = '<div class="liw-empty"><i class="fa-regular fa-newspaper" aria-hidden="true"></i> ' +
-            esc(str.widget_empty) + '</div>';
-        counter.textContent = '';
-        root.classList.add('liw-noitems');
+    root.classList.toggle('liw-noitems', !items.length);
+    const item = items[current];
+    const context = item ? {
+        hasitem: true,
+        url: itemUrl(item),
+        image: item.image,
+        date: item.date,
+        source: item.source,
+        showsource: multiple && !!item.source,
+        title: item.title,
+        summary: item.summary,
+    } : {hasitem: false, empty: str.widget_empty};
+    const {html, js} = await Templates.renderForPromise('local_servicecenter/widget_item', context);
+    if (!root || token !== renderToken) {
         return;
     }
-    root.classList.remove('liw-noitems');
-    const item = items[current];
-    let html = '<a class="liw-item' + (item.image ? ' has-image' : '') + '" href="' + esc(itemUrl(item)) + '">';
-    if (item.image) {
-        html += '<span class="liw-img" aria-hidden="true">' +
-            '<img class="liw-img-bg" src="' + esc(item.image) + '" alt="">' +
-            '<img class="liw-img-fg" src="' + esc(item.image) + '" alt=""></span>';
-    }
-    html += '<span class="liw-text"><span class="liw-meta">';
-    if (item.date) {
-        html += '<span class="liw-date">' + esc(item.date) + '</span>';
-    }
-    if (multiple && item.source) {
-        html += '<span class="liw-source">' + esc(item.source) + '</span>';
-    }
-    html += '</span><span class="liw-item-title">' + esc(item.title) + '</span>';
-    if (item.summary) {
-        html += '<span class="liw-summary">' + esc(item.summary) + '</span>';
-    }
-    html += '</span></a>';
-    body.innerHTML = html;
+    Templates.replaceNodeContents(body, html, js);
     body.querySelectorAll('img').forEach((img) => {
         img.addEventListener('error', () => {
             const box = img.closest('.liw-img');
@@ -158,7 +144,14 @@ const render = () => {
             }
         });
     });
-    counter.textContent = (current + 1) + ' / ' + items.length;
+    counter.textContent = item ? (current + 1) + ' / ' + items.length : '';
+};
+
+/**
+ * Renders and logs errors.
+ */
+const update = () => {
+    render().catch((e) => window.console.error(e));
 };
 
 /**
@@ -171,7 +164,7 @@ const go = (delta) => {
         return;
     }
     current = (current + delta + items.length) % items.length;
-    render();
+    update();
 };
 
 /**
@@ -202,12 +195,12 @@ const load = () => {
         items = (result && result.items) || [];
         multiple = !!(result && result.multiplesources);
         current = 0;
-        render();
+        update();
         startTimer();
         return items;
     }).catch(() => {
         items = [];
-        render();
+        update();
     });
 };
 
@@ -275,51 +268,29 @@ const initResize = (handle) => {
 };
 
 /**
- * Button markup.
+ * Builds the DOM (template local_servicecenter/widget).
  *
- * @param {String} action
- * @param {String} icon
- * @param {String} label
- * @returns {String}
+ * @returns {Promise}
  */
-const button = (action, icon, label) => '<button type="button" class="liw-btn" data-action="' + action + '" title="' +
-    esc(label) + '" aria-label="' + esc(label) + '"><i class="fa-solid ' + icon + '" aria-hidden="true"></i></button>';
-
-/**
- * Builds the DOM.
- */
-const build = () => {
+const build = async() => {
+    const listurl = new URL(cfg.newsUrl, window.location.href);
+    listurl.searchParams.set('returnurl', window.location.href);
+    const {html, js} = await Templates.renderForPromise('local_servicecenter/widget', {
+        newsurl: listurl.toString(),
+        title: str.widget_title,
+        expand: str.widget_expand,
+        open: str.widget_open,
+        prev: str.widget_prev,
+        next: str.widget_next,
+        collapse: str.widget_collapse,
+        resize: str.widget_resize,
+        loading: str.loading,
+    });
     root = document.createElement('section');
     root.className = 'local-servicecenter-widget';
     root.setAttribute('aria-label', str.widget_title);
-    root.innerHTML =
-        '<button type="button" class="liw-pill" data-action="expand" title="' + esc(str.widget_expand) + '">' +
-            '<i class="fa-solid fa-newspaper" aria-hidden="true"></i>' +
-            '<span class="liw-pill-title">' + esc(str.widget_title) + '</span>' +
-            '<span class="liw-badge" data-region="badge"></span>' +
-        '</button>' +
-        '<div class="liw-panel">' +
-            '<div class="liw-head">' +
-                '<span class="liw-icon"><i class="fa-solid fa-newspaper" aria-hidden="true"></i></span>' +
-                '<a class="liw-title" href="' + esc(cfg.newsUrl) + '" title="' + esc(str.widget_open) + '">' +
-                    esc(str.widget_title) + '</a>' +
-                '<span class="liw-nav">' +
-                    button('prev', 'fa-chevron-left', str.widget_prev) +
-                    '<span class="liw-count" data-region="count"></span>' +
-                    button('next', 'fa-chevron-right', str.widget_next) +
-                '</span>' +
-                button('collapse', 'fa-minus', str.widget_collapse) +
-            '</div>' +
-            '<div class="liw-body" data-region="body" aria-live="polite">' +
-                '<div class="liw-empty"><span class="liw-spinner" aria-hidden="true"></span> ' + esc(str.loading) + '</div>' +
-            '</div>' +
-            '<span class="liw-resize" role="separator" tabindex="0" aria-label="' + esc(str.widget_resize) +
-                '" title="' + esc(str.widget_resize) + '"></span>' +
-        '</div>';
+    Templates.replaceNodeContents(root, html, js);
     document.body.appendChild(root);
-    const listurl = new URL(cfg.newsUrl, window.location.href);
-    listurl.searchParams.set('returnurl', window.location.href);
-    root.querySelector('.liw-title').href = listurl.toString();
 
     root.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-action]');
@@ -368,11 +339,31 @@ const build = () => {
 };
 
 /**
+ * Builds the window and loads the news.
+ */
+const start = async() => {
+    try {
+        await build();
+        if (!wanted) {
+            hide();
+            return;
+        }
+        applyLayout();
+        load();
+    } catch (e) {
+        window.console.error(e);
+    } finally {
+        building = false;
+    }
+};
+
+/**
  * Shows the news window.
  *
  * @param {Object} data Page data.
  */
 export const show = (data) => {
+    wanted = true;
     cfg = data;
     str = data.strings || {};
     state.position = POSITIONS.indexOf(data.widget.position) !== -1 ? data.widget.position : 'bottom-left';
@@ -384,15 +375,18 @@ export const show = (data) => {
         applyLayout();
         return;
     }
-    build();
-    applyLayout();
-    load();
+    if (building) {
+        return;
+    }
+    building = true;
+    start();
 };
 
 /**
  * Removes the news window.
  */
 export const hide = () => {
+    wanted = false;
     stopTimer();
     window.removeEventListener('resize', applyLayout);
     if (root) {

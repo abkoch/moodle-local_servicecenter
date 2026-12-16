@@ -29,8 +29,14 @@ require_once($CFG->libdir . '/adminlib.php');
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class setting_code extends \admin_setting_configtextarea {
+    /** @var int Default number of rows of the editor. */
+    public const ROWS = 14;
+
     /** @var string Language label shown in the editor header. */
     protected $language;
+
+    /** @var int Number of rows of the editor (own property: the one of the parent class is private in Moodle 5.3). */
+    protected $coderows;
 
     /**
      * Constructor.
@@ -39,10 +45,12 @@ class setting_code extends \admin_setting_configtextarea {
      * @param string $visiblename
      * @param string $description
      * @param string $language css|scss|js
+     * @param int $rows Number of rows of the editor.
      */
-    public function __construct($name, $visiblename, $description, string $language) {
+    public function __construct($name, $visiblename, $description, string $language, int $rows = self::ROWS) {
         $this->language = $language;
-        parent::__construct($name, $visiblename, $description, '', PARAM_RAW, '80', '14');
+        $this->coderows = $rows;
+        parent::__construct($name, $visiblename, $description, '', PARAM_RAW, '80', (string)$rows);
     }
 
     /**
@@ -57,7 +65,7 @@ class setting_code extends \admin_setting_configtextarea {
         $attrs = [
             'id' => $this->get_id(),
             'name' => $this->get_full_name(),
-            'rows' => $this->rows,
+            'rows' => $this->coderows,
             'spellcheck' => 'false',
             'class' => 'form-control local-servicecenter-code',
             'data-language' => $this->language,

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Example feed</title>
+    <item>
+      <title>Older news</title>
+      <link>https://example.org/news/1</link>
+      <pubDate>Mon, 30 Nov 2026 10:00:00 +0000</pubDate>
+      <description><![CDATA[<p>Old <b>text</b></p>]]></description>
+    </item>
+    <item>
+      <title>Newer news</title>
+      <link>https://example.org/news/2</link>
+      <pubDate>Mon, 07 Dec 2026 10:00:00 +0000</pubDate>
+      <dc:creator>Editorial team</dc:creator>
+      <category>Courses</category>
+      <description><![CDATA[<img src="https://example.org/img/lead.jpeg" alt="Vorschaubild" style="max-width:100%"><br/>Welcome to the new term!]]></description>
+      <media:content url="https://example.org/img/lead.jpeg" medium="image"/>
+    </item>
+  </channel>
+</rss>

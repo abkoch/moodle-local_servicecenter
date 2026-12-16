@@ -26,8 +26,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_servicecenter';
-$plugin->version   = 2026120801;
-$plugin->release   = '0.9';
+$plugin->version   = 2026121600;
+$plugin->release   = '0.9.1';
 $plugin->maturity  = MATURITY_BETA;
 $plugin->requires  = 2024100700; // Moodle 4.5.
 $plugin->supported = [405, 503];

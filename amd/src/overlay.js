@@ -24,21 +24,13 @@
  */
 
 import Ajax from 'core/ajax';
+import Templates from 'core/templates';
 import {setup} from 'local_servicecenter/news';
 
 let overlay = null;
 let destroyView = null;
 let previousFocus = null;
 let loading = false;
-
-/**
- * Escapes HTML.
- *
- * @param {*} value
- * @returns {String}
- */
-const esc = (value) => String(value === null || value === undefined ? '' : value)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /**
  * Closes the overlay and restores the page.
@@ -115,15 +107,6 @@ export const open = async(options) => {
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
     overlay.setAttribute('aria-labelledby', 'local-servicecenter-overlay-title');
-    overlay.innerHTML = '<div class="local-servicecenter-overlay-window" data-region="window">' +
-        '<div class="local-servicecenter-overlay-loading"><span class="liw-spinner" aria-hidden="true"></span> ' +
-        esc(options.loading) + '</div>' +
-        '<button type="button" class="btn local-servicecenter-news-close local-servicecenter-overlay-close"' +
-        ' data-action="overlay-close"' +
-        ' title="' +
-        esc(options.close) + '" aria-label="' + esc(options.close) + '">' +
-        '<i class="fa-solid fa-xmark" aria-hidden="true"></i></button>' +
-        '</div>';
     document.body.appendChild(overlay);
     document.documentElement.classList.add('local-servicecenter-overlay-open');
     document.addEventListener('keydown', onKeydown, true);
@@ -138,9 +121,17 @@ export const open = async(options) => {
             close();
         }
     });
-    overlay.querySelector('[data-action="overlay-close"]').focus();
 
     try {
+        const shell = await Templates.renderForPromise('local_servicecenter/overlay', {
+            loading: options.loading,
+            close: options.close,
+        });
+        if (!overlay) {
+            return;
+        }
+        Templates.replaceNodeContents(overlay, shell.html, shell.js);
+        overlay.querySelector('[data-action="overlay-close"]').focus();
         const result = await Ajax.call([{
             methodname: 'local_servicecenter_get_news_page',
             args: {itemid: options.itemid || ''},
@@ -149,15 +140,16 @@ export const open = async(options) => {
             return;
         }
         const win = overlay.querySelector('[data-region="window"]');
-        win.innerHTML = result.html;
+        Templates.replaceNodeContents(win, result.html, '');
         const root = win.querySelector('[data-region="local-servicecenter-news"]');
         destroyView = setup(root, result.active, {close: close, updateUrl: false, focus: true});
         if (!root.querySelector('.local-servicecenter-news-entry')) {
             root.querySelector('[data-action="close"]').focus();
         }
     } catch (e) {
-        if (overlay) {
-            overlay.querySelector('.local-servicecenter-overlay-loading').textContent = options.error;
+        const loadingbox = overlay ? overlay.querySelector('.local-servicecenter-overlay-loading') : null;
+        if (loadingbox) {
+            loadingbox.textContent = options.error;
         }
         window.console.error(e);
     } finally {

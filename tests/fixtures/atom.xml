@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Atom example</title>
+  <entry>
+    <title>Atom entry</title>
+    <link rel="alternate" href="https://example.org/atom/1"/>
+    <updated>2026-11-01T10:00:00Z</updated>
+    <summary>Summary of the entry</summary>
+    <author><name>Jane Doe</name></author>
+    <category term="news" label="News"/>
+  </entry>
+</feed>

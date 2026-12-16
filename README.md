@@ -1,6 +1,6 @@
 # Information centre (local_servicecenter)
 
-Version 0.9 (beta) · Moodle 4.5 – 5.3 · Author: Andreas Koch (abkoch@posteo.de) · License: GNU GPL v3 or later
+Version 0.9.1 (beta) · Moodle 4.5 – 5.3 · Author: Andreas Koch (abkoch@posteo.de) · License: GNU GPL v3 or later
 
 [English](#english) · [Deutsch](#deutsch)
 
@@ -78,8 +78,14 @@ The plugin only stores user preferences (news window on/off, position, size, sea
 
 ### Development
 
-* JavaScript: ES modules in `amd/src`, built to `amd/build` (`grunt amd`).
+* JavaScript: ES modules in `amd/src`, built to `amd/build` (`grunt amd`). HTML is rendered with Mustache templates (`templates/`), also in JavaScript (`core/templates`).
+* PHPUnit tests in `tests/` (feed parser, configuration, configurations manager).
+* Continuous integration: GitHub Actions with [moodle-plugin-ci](https://github.com/moodlehq/moodle-plugin-ci) for Moodle 4.5 to 5.3 (`.github/workflows/ci.yml`).
 * Code check: `local_codechecker` (standards `moodle` and `moodle-extra`) without errors or warnings.
+
+### License
+
+GNU GPL v3 or later, see [LICENSE](LICENSE).
 
 ---
 
@@ -148,5 +154,11 @@ Das Plugin speichert nur Nutzerpräferenzen (Nachrichtenfenster ein/aus, Positio
 
 ### Entwicklung
 
-* JavaScript: ES-Module in `amd/src`, gebaut nach `amd/build` (`grunt amd`).
+* JavaScript: ES-Module in `amd/src`, gebaut nach `amd/build` (`grunt amd`). HTML wird mit Mustache-Templates (`templates/`) erzeugt, auch in JavaScript (`core/templates`).
+* PHPUnit-Tests in `tests/` (Feed-Parser, Konfiguration, Konfigurationsverwaltung).
+* Continuous Integration: GitHub Actions mit [moodle-plugin-ci](https://github.com/moodlehq/moodle-plugin-ci) für Moodle 4.5 bis 5.3 (`.github/workflows/ci.yml`).
 * Codeprüfung: `local_codechecker` (Standards `moodle` und `moodle-extra`) ohne Fehler und Warnungen.
+
+### Lizenz
+
+GNU GPL v3 oder später, siehe [LICENSE](LICENSE).

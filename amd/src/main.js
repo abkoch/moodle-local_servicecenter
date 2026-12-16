@@ -25,6 +25,7 @@
 import $ from 'jquery';
 import ModalSaveCancel from 'core/modal_save_cancel';
 import ModalEvents from 'core/modal_events';
+import Templates from 'core/templates';
 import * as Prefs from 'local_servicecenter/prefs';
 import * as Widget from 'local_servicecenter/widget';
 import * as Season from 'local_servicecenter/season';
@@ -40,16 +41,6 @@ const PREFS = {
 const POSITIONS = ['bottom-left', 'bottom-right', 'top-left', 'top-right'];
 let data = null;
 let initialised = false;
-
-/**
- * Escapes HTML.
- *
- * @param {*} value
- * @returns {String}
- */
-const esc = (value) => (value === null || value === undefined ? '' : String(value))
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 /**
  * Applies the special design live.
@@ -292,42 +283,29 @@ const initSubmenu = (sub) => {
 };
 
 /**
- * HTML of the settings dialog.
+ * Context of the template local_servicecenter/settings_dialog.
  *
- * @returns {String}
+ * @returns {Object}
  */
-const settingsBody = () => {
+const settingsContext = () => {
     const s = data.strings;
     const w = data.widget;
-    let html = '<div class="local-servicecenter-settings">';
-    if (w.usercontrol) {
-        html += '<label class="local-servicecenter-switch-row local-servicecenter-settings-row"' +
-            ' for="local-servicecenter-set-widget">' +
-            '<span class="local-servicecenter-item-icon"><i class="fa-solid fa-window-restore" aria-hidden="true"></i></span>' +
-            '<span class="local-servicecenter-item-label">' + esc(s.settings_widget_show) +
-            '<small class="local-servicecenter-sublabel">' + esc(s.settings_widget_show_help) + '</small></span>' +
-            '<span class="local-servicecenter-switch"><input type="checkbox" role="switch" id="local-servicecenter-set-widget"' +
-            (w.enabled ? ' checked' : '') + '><span class="local-servicecenter-switch-slider" aria-hidden="true"></span></span>' +
-            '</label>';
-    } else if (w.mode === 'always') {
-        html += '<div class="alert alert-info">' + esc(s.settings_widget_forced) + '</div>';
-    }
-    const disabled = w.usercontrol && !w.enabled ? ' disabled' : '';
-    html += '<fieldset class="local-servicecenter-posgrid" data-region="positions"' + disabled +
-        '><legend>' + esc(s.settings_position) + '</legend><div class="local-servicecenter-posgrid-items">';
-    ['top-left', 'top-right', 'bottom-left', 'bottom-right'].forEach((pos) => {
-        html += '<label class="local-servicecenter-poscard">' +
-            '<input type="radio" name="local-servicecenter-position" value="' + pos + '"' +
-            (w.position === pos ? ' checked' : '') + '>' +
-            '<span class="local-servicecenter-poscard-screen" aria-hidden="true">' +
-            '<span class="local-servicecenter-poscard-win pos-' + pos +
-            '"></span></span><span class="local-servicecenter-poscard-label">' + esc(s['pos_' + pos]) + '</span></label>';
-    });
-    html += '</div></fieldset>';
-    html += '<button type="button" class="btn btn-link px-0" data-action="local-servicecenter-resetsize">' +
-        '<i class="fa-solid fa-up-right-and-down-left-from-center" aria-hidden="true"></i> ' +
-        esc(s.settings_resetsize) + '</button></div>';
-    return html;
+    return {
+        usercontrol: w.usercontrol,
+        enabled: w.enabled,
+        forced: !w.usercontrol && w.mode === 'always',
+        disabled: w.usercontrol && !w.enabled,
+        show: s.settings_widget_show,
+        showhelp: s.settings_widget_show_help,
+        forcedtext: s.settings_widget_forced,
+        position: s.settings_position,
+        resetsize: s.settings_resetsize,
+        positions: ['top-left', 'top-right', 'bottom-left', 'bottom-right'].map((pos) => ({
+            value: pos,
+            label: s['pos_' + pos],
+            checked: w.position === pos,
+        })),
+    };
 };
 
 /**
@@ -366,7 +344,7 @@ const saveSettings = (root) => {
 const openSettings = async() => {
     const modal = await ModalSaveCancel.create({
         title: data.strings.settings_title,
-        body: settingsBody(),
+        body: (await Templates.renderForPromise('local_servicecenter/settings_dialog', settingsContext())).html,
         buttons: {save: data.strings.save},
         removeOnClose: true,
         show: true,

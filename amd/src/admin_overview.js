@@ -57,7 +57,7 @@ export const init = async() => {
         const status = li.querySelector('[data-region="status"]');
         const detail = li.querySelector('[data-region="detail"]');
         status.className = 'local-servicecenter-ov-status ' + (feed.ok ? 'is-ok' : 'is-error');
-        status.innerHTML = '';
+        status.textContent = '';
         const icon = document.createElement('i');
         icon.className = 'fa-solid ' + (feed.ok ? 'fa-circle-check' : 'fa-circle-xmark');
         icon.setAttribute('aria-hidden', 'true');

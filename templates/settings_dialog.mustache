@@ -1,0 +1,62 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+{{!
+    @template local_servicecenter/settings_dialog
+
+    Body of the settings dialog of the news window.
+
+    Example context (json):
+    {
+        "usercontrol": true, "enabled": true, "forced": false, "disabled": false,
+        "show": "Show news window", "showhelp": "Latest news in a corner of the page",
+        "forcedtext": "The news window is always shown.", "position": "Position", "resetsize": "Reset size",
+        "positions": [{"value": "top-left", "label": "Top left", "checked": false},
+        {"value": "bottom-left", "label": "Bottom left", "checked": true}]
+    }
+}}
+<div class="local-servicecenter-settings">
+    {{#usercontrol}}
+    <label class="local-servicecenter-switch-row local-servicecenter-settings-row" for="local-servicecenter-set-widget">
+        <span class="local-servicecenter-item-icon"><i class="fa-solid fa-window-restore" aria-hidden="true"></i></span>
+        <span class="local-servicecenter-item-label">
+            {{show}}
+            <small class="local-servicecenter-sublabel">{{showhelp}}</small>
+        </span>
+        <span class="local-servicecenter-switch">
+            <input type="checkbox" role="switch" id="local-servicecenter-set-widget" {{#enabled}}checked{{/enabled}}>
+            <span class="local-servicecenter-switch-slider" aria-hidden="true"></span>
+        </span>
+    </label>
+    {{/usercontrol}}
+    {{#forced}}<div class="alert alert-info">{{forcedtext}}</div>{{/forced}}
+    <fieldset class="local-servicecenter-posgrid" data-region="positions" {{#disabled}}disabled{{/disabled}}>
+        <legend>{{position}}</legend>
+        <div class="local-servicecenter-posgrid-items">
+            {{#positions}}
+            <label class="local-servicecenter-poscard">
+                <input type="radio" name="local-servicecenter-position" value="{{value}}" {{#checked}}checked{{/checked}}>
+                <span class="local-servicecenter-poscard-screen" aria-hidden="true">
+                    <span class="local-servicecenter-poscard-win pos-{{value}}"></span>
+                </span>
+                <span class="local-servicecenter-poscard-label">{{label}}</span>
+            </label>
+            {{/positions}}
+        </div>
+    </fieldset>
+    <button type="button" class="btn btn-link px-0" data-action="local-servicecenter-resetsize">
+        <i class="fa-solid fa-up-right-and-down-left-from-center" aria-hidden="true"></i> {{resetsize}}
+    </button>
+</div>
